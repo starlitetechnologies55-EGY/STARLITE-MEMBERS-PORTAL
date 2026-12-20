@@ -1,173 +1,189 @@
 
-// =====================================
+// ======================================
 // STARLITE TECHNOLOGIES
 // MEMBERS PORTAL - AUTHENTICATION
-// =====================================
+// ======================================
 
-const SUPABASE_URL = "https://ephthfolnhwkqikghshr.supabase.co";
+const SUPABASE_URL =
+  "https://ephthfolnhwkqikghshr.supabase.co";
 
-const SUPABASE_ANON_KEY = "sb_publishable_MalD3pdj_yJnz-LX7yveKA_oowPSpGP";
+const SUPABASE_ANON_KEY =
+  "sb_publishable_MalD3pdj_yJnz-LX7yveKA_oowPSpGP";
 
 let supabaseClient = null;
 
-const loginForm = document.getElementById("loginForm");
-const messageBox = document.getElementById("message");
-const loginButton = document.getElementById("loginButton");
+// ======================================
+// MESSAGE DISPLAY
+// ======================================
 
-function showMessage(message, type = "info") {
+function showMessage(message, type = "success") {
+  const messageBox = document.getElementById("message");
+
+  if (!messageBox) return;
+
   messageBox.textContent = message;
-  messageBox.className = "message show";
-  messageBox.style.background =
-    type === "error" ? "#52252b" : "#123e48";
-  messageBox.style.color = "#ffffff";
+  messageBox.style.color =
+    type === "error" ? "#ff6b6b" : "#00d9ff";
 }
 
-function setLoading(loading) {
-  loginButton.disabled = loading;
-  loginButton.textContent = loading ? "Please wait..." : "Sign In →";
-}
+// ======================================
+// INITIALIZE SUPABASE
+// ======================================
 
 async function initializeSTARLITE() {
   try {
-    if (
-      SUPABASE_URL.includes("YOUR_SUPABASE") ||
-      SUPABASE_ANON_KEY.includes("YOUR_SUPABASE")
-    ) {
-      showMessage("Authentication setup is not complete yet.");
-      return;
-    }
-
-    const { createClient } = await import(
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
-    );
+    const { createClient } =
+      await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
 
     supabaseClient = createClient(
       SUPABASE_URL,
       SUPABASE_ANON_KEY
     );
 
-    const { data: { session } } =
+    console.log("STARLITE Supabase connected.");
+
+    setupLogin();
+    setupSignupRedirect();
+    setupPasswordRecovery();
+
+    const { data } =
       await supabaseClient.auth.getSession();
 
-    if (session) {
-      showMessage("You are already signed in. Welcome back!");
+    if (data.session) {
+      showMessage("You are already signed in.");
     }
 
     supabaseClient.auth.onAuthStateChange(
       (event, session) => {
         if (event === "SIGNED_IN" && session) {
-          showMessage("Login successful! Welcome to STARLITE.");
+          showMessage("Login successful!");
         }
       }
     );
 
   } catch (error) {
-    showMessage("Could not initialize authentication: " + error.message, "error");
+    console.error("STARLITE initialization error:", error);
+    showMessage(
+      "Unable to connect. Please check your internet connection.",
+      "error"
+    );
   }
 }
 
-// LOGIN
-loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+// ======================================
+// MEMBER LOGIN
+// ======================================
 
-  if (!supabaseClient) {
-    showMessage("Authentication is not configured yet.", "error");
-    return;
-  }
+function setupLogin() {
+  const loginForm = document.getElementById("loginForm");
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  if (!loginForm) return;
 
-  setLoading(true);
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  try {
-    const { data, error } =
-      await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
+    const email =
+      document.getElementById("email").value.trim();
 
-    if (error) throw error;
+    const password =
+      document.getElementById("password").value;
 
-    showMessage("Welcome to STARLITE! Login successful.");
+    const loginButton =
+      document.getElementById("loginButton");
 
-    // Dashboard will be added in our next development stage.
+    if (!email || !password) {
+      showMessage("Please enter your email and password.", "error");
+      return;
+    }
 
-  } catch (error) {
-    showMessage(error.message, "error");
-  } finally {
-    setLoading(false);
-  }
-});
+    loginButton.disabled = true;
+    showMessage("Signing you in...");
 
-// REGISTRATION
-document.getElementById("signupLink").addEventListener("click", async (event) => {
-  event.preventDefault();
+    try {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
 
-  if (!supabaseClient) {
-    showMessage("Authentication is not configured yet.", "error");
-    return;
-  }
+      if (error) throw error;
 
-  const email = prompt("Enter your email address:");
-  if (!email) return;
+      showMessage("Welcome to STARLITE! Login successful.");
 
-  const password = prompt("Create a password (at least 8 characters):");
-  if (!password) return;
+      console.log("Signed in:", data.user.email);
 
-  if (password.length < 8) {
-    showMessage("Your password must contain at least 8 characters.", "error");
-    return;
-  }
+    } catch (error) {
+      showMessage(error.message, "error");
+    } finally {
+      loginButton.disabled = false;
+    }
+  });
+}
 
-  try {
-    const { error } = await supabaseClient.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        emailRedirectTo:
-          window.location.origin + window.location.pathname
-      }
-    });
+// ======================================
+// REGISTRATION PAGE REDIRECT
+// ======================================
 
-    if (error) throw error;
+function setupSignupRedirect() {
+  const signupLink =
+    document.getElementById("signupLink");
 
-    showMessage("Registration received! Check your email for verification.");
+  if (!signupLink) return;
 
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-});
+  signupLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    window.location.href = "signup.html";
+  });
+}
 
+// ======================================
 // PASSWORD RECOVERY
-document.getElementById("forgotLink").addEventListener("click", async (event) => {
-  event.preventDefault();
+// ======================================
 
-  if (!supabaseClient) {
-    showMessage("Authentication is not configured yet.", "error");
-    return;
-  }
+function setupPasswordRecovery() {
+  const forgotLink =
+    document.getElementById("forgotLink");
 
-  const email = prompt("Enter your registered email address:");
-  if (!email) return;
+  if (!forgotLink) return;
 
-  try {
-    const { error } =
-      await supabaseClient.auth.resetPasswordForEmail(
-        email.trim(),
-        {
-          redirectTo:
-            window.location.origin + window.location.pathname
-        }
+  forgotLink.addEventListener("click", async (event) => {
+    event.preventDefault();
+
+    const email = prompt(
+      "Enter your registered email address:"
+    );
+
+    if (!email) return;
+
+    try {
+      showMessage("Sending recovery email...");
+
+      const { error } =
+        await supabaseClient.auth.resetPasswordForEmail(
+          email.trim(),
+          {
+            redirectTo:
+              window.location.origin +
+              window.location.pathname
+          }
+        );
+
+      if (error) throw error;
+
+      showMessage(
+        "Password recovery email sent. Check your inbox."
       );
 
-    if (error) throw error;
+    } catch (error) {
+      showMessage(error.message, "error");
+    }
+  });
+}
 
-    showMessage("Password recovery email sent. Check your inbox.");
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  }
-});
+// ======================================
+// START STARLITE
+// ======================================
 
 initializeSTARLITE();
+
+
