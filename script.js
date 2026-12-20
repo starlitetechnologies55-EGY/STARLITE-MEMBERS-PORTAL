@@ -4,8 +4,9 @@
 // MEMBERS PORTAL - AUTHENTICATION
 // =====================================
 
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://ephthfolnhwkqikghshr.supabase.co";
+
+const SUPABASE_ANON_KEY = "sb_publishable_MalD3pdj_yJnz-LX7yveKA_oowPSpGP";
 
 let supabaseClient = null;
 
