@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join STARLITE | Members Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .signup-card {
+      max-width: 480px;
+      margin: 40px auto;
+      padding: 35px;
+    }
+
+    .signup-card input {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 10px 0;
+    }
+
+    .signup-card button {
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .signup-card p {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="signup-card">
+    <h1>STARLITE</h1>
+    <p>MEMBERS PORTAL</p>
+
+    <h2>Create Your Account</h2>
+    <p>Join the STARLITE community.</p>
+
+    <form id="signupForm">
+      <input id="fullName" type="text"
+        placeholder="Full Name" required>
+
+      <input id="signupEmail" type="email"
+        placeholder="Email Address" required>
+
+      <input id="signupPassword" type="password"
+        placeholder="Create Password" required minlength="8">
+
+      <input id="confirmPassword" type="password"
+        placeholder="Confirm Password" required minlength="8">
+
+      <button type="submit" id="signupButton">
+        CREATE ACCOUNT
+      </button>
+    </form>
+
+    <p id="signupMessage"></p>
+
+    <p>Already a member?
+      <a href="index.html">Sign In</a>
+    </p>
+  </main>
+
+  <script type="module">
+    import { createClient } from
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL =
+      "https://ephthfolnhwkqikghshr.supabase.co";
+
+    const SUPABASE_KEY = "sb_publishable_MalD3pdj_yJnz-LX7yveKA_oowPSpGP";
+
+    const supabase = createClient(
+      SUPABASE_URL, SUPABASE_KEY
+    );
+
+    const form = document.getElementById("signupForm");
+    const message = document.getElementById("signupMessage");
+    const button = document.getElementById("signupButton");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim();
+      const password = document.getElementById("signupPassword").value;
+      const confirm = document.getElementById("confirmPassword").value;
+
+      if (password !== confirm) {
+        message.textContent = "Passwords do not match.";
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = "Creating your account...";
+
+      try {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: name },
+            emailRedirectTo:
+              "https://starlitetechnologies55-egy.github.io/STARLITE-MEMBERS-PORTAL/"
+          }
+        });
+
+        if (error) throw error;
+
+        message.textContent =
+          "Account created! Please check your email to verify your account.";
+
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+
+</body>
+</html>
